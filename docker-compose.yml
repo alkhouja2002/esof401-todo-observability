@@ -44,8 +44,14 @@ services:
       # Required: compose refuses to start and prints this message when the password is missing.
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
       GF_USERS_ALLOW_SIGN_UP: "false"
+      # Open the To-Do dashboard right after login instead of Grafana's welcome page.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/todo-api.json
     volumes:
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      # Only the two folders we use are mounted; mounting all of provisioning/ would hide the
+      # image's empty alerting/ and plugins/ folders and Grafana would log errors at startup.
+      - ./monitoring/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro   # the dashboard JSON files
       - grafana-data:/var/lib/grafana
     ports:
       - "3000:3000"
