@@ -12,7 +12,7 @@ public static class TodoEndpoints
 {
     public static IEndpointRouteBuilder MapTodoEndpoints(this IEndpointRouteBuilder app)
     {
-        var todos = app.MapGroup("/api/todos");
+        var todos = app.MapGroup(EndpointPaths.Todos);
 
         todos.MapGet("/", GetAll);
         todos.MapGet("/{id:int}", GetById);
@@ -35,7 +35,7 @@ public static class TodoEndpoints
         var result = service.Create(request);
 
         return result.IsSuccess
-            ? TypedResults.Created($"/api/todos/{result.Item.Id}", result.Item)
+            ? TypedResults.Created($"{EndpointPaths.Todos}/{result.Item.Id}", result.Item)
             : TypedResults.ValidationProblem(new Dictionary<string, string[]> { ["title"] = [result.Error] });
     }
 
