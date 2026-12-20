@@ -13,8 +13,7 @@ public sealed class RequestLoggingMiddleware(RequestDelegate next, ILogger<Reque
 
     public async Task InvokeAsync(HttpContext context)
     {
-        // Prometheus scrapes /metrics every few seconds; logging it would only add noise.
-        if (context.Request.Path.StartsWithSegments(EndpointPaths.Metrics))
+        if (IsProbe(context.Request.Path))
         {
             await next(context);
             return;
@@ -39,6 +38,11 @@ public sealed class RequestLoggingMiddleware(RequestDelegate next, ILogger<Reque
                 Math.Round(elapsed.TotalMilliseconds, 1));
         }
     }
+
+    // Prometheus scrapes /metrics and Docker's HEALTHCHECK calls /health every few seconds;
+    // logging those probes would bury the real traffic.
+    private static bool IsProbe(PathString path) =>
+        path.StartsWithSegments(EndpointPaths.Metrics) || path.StartsWithSegments(EndpointPaths.Health);
 
     private static LogLevel ChooseLevel(int statusCode, TimeSpan elapsed) => statusCode switch
     {

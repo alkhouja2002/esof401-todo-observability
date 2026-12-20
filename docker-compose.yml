@@ -1,0 +1,19 @@
+# Start everything:  docker compose up -d --build
+# ${VARIABLE} values come from the .env file next to this file (copy .env.example to .env).
+
+name: todo-observability
+
+services:
+  todo-api:
+    build: .
+    image: todo-api:local
+    ports:
+      - "8080:8080"   # host:container
+    environment:
+      # "__" in a variable name becomes ":" in .NET configuration (Student__Name -> Student:Name).
+      Student__Name: ${STUDENT_NAME:-Unknown}
+      Student__Id: ${STUDENT_ID:-Unknown}
+      Chaos__ErrorRate: ${CHAOS_ERROR_RATE:-0}
+      Chaos__SlowRate: ${CHAOS_SLOW_RATE:-0}
+      Chaos__SlowDelayMs: ${CHAOS_SLOW_DELAY_MS:-1500}
+    restart: unless-stopped
