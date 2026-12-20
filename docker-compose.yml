@@ -1,4 +1,7 @@
 # Start everything:  docker compose up -d --build
+#   todo-api    http://localhost:8080
+#   prometheus  http://localhost:9090
+#   grafana     http://localhost:3000   (user: admin, password: GRAFANA_ADMIN_PASSWORD from .env)
 # ${VARIABLE} values come from the .env file next to this file (copy .env.example to .env).
 
 name: todo-observability
@@ -17,3 +20,39 @@ services:
       Chaos__SlowRate: ${CHAOS_SLOW_RATE:-0}
       Chaos__SlowDelayMs: ${CHAOS_SLOW_DELAY_MS:-1500}
     restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0   # pinned, so every run uses the same version
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle         # allows reloading the config with POST /-/reload
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro   # prometheus.yml + alert.rules.yml, read-only
+      - prometheus-data:/prometheus                  # keeps the metrics across restarts
+    ports:
+      - "9090:9090"
+    depends_on:
+      - todo-api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # Required: compose refuses to start and prints this message when the password is missing.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

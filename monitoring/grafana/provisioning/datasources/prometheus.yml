@@ -1,0 +1,13 @@
+# Grafana reads this at startup and creates the Prometheus data source, so no manual setup is needed.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus               # fixed id that the dashboard JSON refers to
+    type: prometheus
+    access: proxy                 # the Grafana server sends the queries, not the browser
+    url: http://prometheus:9090   # compose service name + port
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 5s            # matches scrape_interval, so $__rate_interval is calculated correctly
