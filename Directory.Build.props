@@ -1,0 +1,7 @@
+<Project>
+  <!-- Applied automatically by MSBuild to every project under this folder (DRY). -->
+  <PropertyGroup>
+    <!-- Clean code: the build fails on any compiler warning instead of letting it pile up. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
