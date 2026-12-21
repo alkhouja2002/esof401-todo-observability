@@ -1,16 +1,6 @@
-# Only what the Dockerfile copies is needed; everything else would just slow down the build.
+# Files Docker should not send to the build
 **/bin/
 **/obj/
-**/TestResults/
-tests/
-docs/
-scripts/
-monitoring/
 .git/
-.github/
 .vs/
-.vscode/
-*.md
 .env
-docker-compose*.yml
-Dockerfile
