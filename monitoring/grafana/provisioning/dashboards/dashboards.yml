@@ -1,12 +1,8 @@
-# Tells Grafana to load every dashboard JSON file from a folder at startup (dashboards as code).
+# Grafana loads every dashboard JSON file in this folder at startup.
 apiVersion: 1
 
 providers:
   - name: todo-api
-    folder: ESOF401
     type: file
-    disableDeletion: true       # the file in git is the source of truth
-    allowUiUpdates: false       # changes made in the UI would be lost on restart, so block them
-    updateIntervalSeconds: 30   # picks up edits to the JSON file without restarting Grafana
     options:
       path: /etc/grafana/dashboards   # mounted from ./monitoring/grafana/dashboards
