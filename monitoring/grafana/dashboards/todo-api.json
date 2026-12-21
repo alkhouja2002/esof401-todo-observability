@@ -71,7 +71,7 @@
           "expr": "todos_created_total"
         }
       ],
-      "fieldConfig": { "defaults": { "noValue": "0" }, "overrides": [] }
+      "fieldConfig": { "defaults": { "noValue": "0", "color": { "mode": "fixed", "fixedColor": "green" } }, "overrides": [] }
     }
   ]
 }
