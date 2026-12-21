@@ -143,12 +143,23 @@ powershell -ExecutionPolicy Bypass -File scripts/generate-traffic.ps1 -DurationS
 Remove-Item Env:FAIL_RATE; docker compose up -d todo-api
 ```
 
+```bash
+# HighErrorRate on macOS or Linux
+FAIL_RATE=0.3 docker compose up -d todo-api
+bash scripts/generate-traffic.sh 180
+docker compose up -d todo-api     # back to the FAIL_RATE in .env
+```
+
 ## Generate traffic
 
-[generate-traffic.ps1](scripts/generate-traffic.ps1) creates, lists, reads and deletes todos, and sometimes asks for an unknown id (404) or sends an empty title (400):
+[generate-traffic.ps1](scripts/generate-traffic.ps1) (Windows) and [generate-traffic.sh](scripts/generate-traffic.sh) (macOS and Linux) create, list, read and delete todos, and sometimes ask for an unknown id (404) or send an empty title (400):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/generate-traffic.ps1 -DurationSeconds 300
+```
+
+```bash
+bash scripts/generate-traffic.sh 300
 ```
 
 ## Tests
@@ -180,7 +191,7 @@ tests/TodoApi.Tests/  TodoApiTests.cs
 monitoring/
   prometheus/         prometheus.yml, alert.rules.yml
   grafana/            data source and dashboard provisioning, dashboards/todo-api.json
-scripts/              generate-traffic.ps1
+scripts/              generate-traffic.ps1, generate-traffic.sh
 .github/workflows/    ci-cd.yml
 Dockerfile, docker-compose.yml, .env.example
 ```
